@@ -44,3 +44,15 @@ export const messages = pgTable(
     index('messages_session_contact_sent_idx').on(table.sessionId, table.contactId, table.sentAt),
   ],
 )
+
+/** Demo sessions. The API token is never stored here. */
+export const sessions = pgTable(
+  'sessions',
+  {
+    createdAt: timestamptz('created_at').notNull(),
+    expiresAt: timestamptz('expires_at').notNull(),
+    id: text('id').primaryKey(),
+    webhookKeyHash: text('webhook_key_hash').notNull().unique(),
+  },
+  (table) => [index('sessions_expires_at_idx').on(table.expiresAt)],
+)

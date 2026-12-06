@@ -8,6 +8,7 @@ import { makeContact } from '@/core/testing/factories'
 import { connectDatabase, type Database } from './client'
 import { DrizzleContactRepository } from './drizzle-contact-repository'
 import { DrizzleMessageRepository } from './drizzle-message-repository'
+import { DrizzleSessionRepository } from './drizzle-session-repository'
 
 function makeMessage(overrides: Partial<Message> = {}): Message {
   return {
@@ -100,6 +101,74 @@ describe('drizzle repositories', () => {
       const listed = await repository.listByContact(first.sessionId, first.contactId)
 
       expect(listed.map((message) => message.id)).toEqual([first.id, second.id])
+    })
+  })
+
+  describe('sessions', () => {
+    const HOUR = 60 * 60 * 1000
+
+    function makeSession(expiresAt: Date) {
+      return {
+        createdAt: new Date('2026-01-10T12:00:00.000Z'),
+        expiresAt,
+        id: randomUUID(),
+        webhookKeyHash: randomUUID(),
+      }
+    }
+
+    it('finds a session by its webhook key hash only while it is active', async () => {
+      const repository = new DrizzleSessionRepository(db)
+      const now = new Date('2026-01-10T12:00:00.000Z')
+      const session = makeSession(new Date(now.getTime() + HOUR))
+      await repository.create(session)
+
+      expect(await repository.findActiveByWebhookKeyHash(session.webhookKeyHash, now)).toEqual(
+        session,
+      )
+      expect(
+        await repository.findActiveByWebhookKeyHash(session.webhookKeyHash, session.expiresAt),
+      ).toBeNull()
+      expect(await repository.findActiveByWebhookKeyHash(randomUUID(), now)).toBeNull()
+    })
+
+    it('deletes a session with its contacts and messages only', async () => {
+      const repository = new DrizzleSessionRepository(db)
+      const contactRepository = new DrizzleContactRepository(db)
+      const messageRepository = new DrizzleMessageRepository(db)
+      const session = makeSession(new Date('2026-01-11T12:00:00.000Z'))
+      const contact = makeContact({ sessionId: session.id })
+      const message = makeMessage({ contactId: contact.id, sessionId: session.id })
+      const otherContact = makeContact()
+      await repository.create(session)
+      await contactRepository.save(contact)
+      await messageRepository.insertIfNew(message)
+      await contactRepository.save(otherContact)
+
+      await repository.deleteWithData(session.id)
+
+      expect(await contactRepository.listBySession(session.id)).toEqual([])
+      expect(await messageRepository.listByContact(session.id, contact.id)).toEqual([])
+      expect(await contactRepository.listBySession(otherContact.sessionId)).toHaveLength(1)
+    })
+
+    it('deletes expired sessions and reports how many', async () => {
+      const repository = new DrizzleSessionRepository(db)
+      const contactRepository = new DrizzleContactRepository(db)
+      const now = new Date('2030-01-10T12:00:00.000Z')
+      const expired = makeSession(new Date(now.getTime() - HOUR))
+      const active = makeSession(new Date(now.getTime() + HOUR))
+      await repository.create(expired)
+      await repository.create(active)
+      await contactRepository.save(makeContact({ sessionId: expired.id }))
+      await repository.deleteExpired(new Date(now.getTime() - 2 * HOUR))
+
+      const removed = await repository.deleteExpired(now)
+
+      expect(removed).toBe(1)
+      expect(await contactRepository.listBySession(expired.id)).toEqual([])
+      expect(await repository.findActiveByWebhookKeyHash(active.webhookKeyHash, now)).toEqual(
+        active,
+      )
     })
   })
 })

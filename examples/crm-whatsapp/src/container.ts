@@ -1,22 +1,54 @@
+import { randomBytes, randomUUID } from 'node:crypto'
+
 import type { Contact } from '@/core/entities/contact'
+import type { InstancePage } from '@/core/entities/instance'
 import type { Message } from '@/core/entities/message'
 import type { CredentialsProvider } from '@/core/ports/credentials-provider'
 import type { WebhookProcessor } from '@/core/ports/webhook-processor'
+import { cleanupExpiredSessions } from '@/core/use-cases/cleanup-expired-sessions'
+import {
+  endDemoSession,
+  type EndDemoSessionInput,
+  type EndDemoSessionResult,
+} from '@/core/use-cases/end-demo-session'
 import { moveContact, type MoveContactInput } from '@/core/use-cases/move-contact'
 import { sendReply, type SendReplyInput } from '@/core/use-cases/send-reply'
-import { createWebhookProcessor } from '@/core/webhook/create-webhook-processor'
+import {
+  startDemoSession,
+  type StartDemoSessionInput,
+  type StartedDemoSession,
+} from '@/core/use-cases/start-demo-session'
+import {
+  createWebhookProcessor,
+  HANDLED_EVENT_TYPES,
+} from '@/core/webhook/create-webhook-processor'
 import { type AppMode, type Env, getEnv } from '@/infra/config/env'
 import {
   EnvCredentialsProvider,
   SELF_HOSTED_SESSION_ID,
 } from '@/infra/credentials/env-credentials-provider'
-import { webhookKeysMatch } from '@/infra/credentials/webhook-key'
+import { SessionCredentialsProvider } from '@/infra/credentials/session-credentials-provider'
+import { SessionStore } from '@/infra/credentials/session-store'
+import { hashWebhookKey, webhookKeysMatch } from '@/infra/credentials/webhook-key'
 import { connectDatabase } from '@/infra/db/client'
 import { DrizzleContactRepository } from '@/infra/db/drizzle-contact-repository'
 import { DrizzleMessageRepository } from '@/infra/db/drizzle-message-repository'
+import { DrizzleSessionRepository } from '@/infra/db/drizzle-session-repository'
 import { getClientHeaders } from '@/infra/telemetry/telemetry'
 import { createZapsterHttpClient } from '@/infra/zapster/http-client'
+import { ZapsterInstanceGateway } from '@/infra/zapster/zapster-instance-gateway'
 import { ZapsterMessagingGateway } from '@/infra/zapster/zapster-messaging-gateway'
+
+/** What only exists in demo mode. */
+export interface DemoServices {
+  /** True when `APP_URL` cannot receive webhooks from the internet. */
+  appUrlIsLocal: boolean
+  cleanupExpiredSessions(): Promise<number>
+  endSession(input: EndDemoSessionInput): Promise<EndDemoSessionResult>
+  listInstances(token: string, page: number): Promise<InstancePage>
+  sessionStore: SessionStore
+  startSession(input: StartDemoSessionInput): Promise<StartedDemoSession>
+}
 
 /**
  * Composition root: the only place that knows which adapter implements which
@@ -24,6 +56,8 @@ import { ZapsterMessagingGateway } from '@/infra/zapster/zapster-messaging-gatew
  */
 export interface Container {
   credentials: CredentialsProvider
+  /** Null in self-hosted mode. */
+  demo: DemoServices | null
   getContact(sessionId: string, contactId: string): Promise<Contact | null>
   listContacts(sessionId: string): Promise<Contact[]>
   listMessages(sessionId: string, contactId: string): Promise<Message[]>
@@ -37,6 +71,28 @@ export interface Container {
   webhooks: WebhookProcessor
 }
 
+const DEVELOPMENT_SESSION_SECRET = 'development-only-session-secret-do-not-use-in-production'
+
+function resolveSessionSecret(env: Env): string {
+  if (env.sessionSecret) return env.sessionSecret
+
+  if (env.isProduction) {
+    throw new Error('SESSION_SECRET is required in production when the app runs in demo mode.')
+  }
+
+  console.warn(
+    '[crm-whatsapp] SESSION_SECRET is not set. Using a development default. Set it before deploying.',
+  )
+
+  return DEVELOPMENT_SESSION_SECRET
+}
+
+function isLocalUrl(url: string): boolean {
+  const { hostname, protocol } = new URL(url)
+
+  return protocol !== 'https:' || hostname === 'localhost' || hostname === '127.0.0.1'
+}
+
 async function buildContainer(env: Env): Promise<Container> {
   const db = await connectDatabase(env)
   const contacts = new DrizzleContactRepository(db)
@@ -46,34 +102,72 @@ async function buildContainer(env: Env): Promise<Container> {
     clientHeaders: getClientHeaders(env.telemetry),
   })
   const gateway = new ZapsterMessagingGateway(request)
+  const now = () => new Date()
 
-  if (env.mode !== 'self-hosted' || !env.zapster.token || !env.zapster.instanceId) {
-    throw new Error(
-      'Demo mode is not available yet. Set ZAPSTER_API_TOKEN and ZAPSTER_INSTANCE_ID.',
-    )
+  const shared = {
+    getContact: (sessionId: string, contactId: string) => contacts.findById(sessionId, contactId),
+    listContacts: (sessionId: string) => contacts.listBySession(sessionId),
+    listMessages: (sessionId: string, contactId: string) =>
+      messages.listByContact(sessionId, contactId),
+    mode: env.mode,
+    moveContact: (input: MoveContactInput) => moveContact({ contacts }, input),
+    webhooks: createWebhookProcessor({ contacts, messages }),
   }
 
-  const webhookKey = env.webhookKey ?? ''
+  if (env.mode === 'self-hosted' && env.zapster.token && env.zapster.instanceId) {
+    const webhookKey = env.webhookKey ?? ''
+
+    return {
+      ...shared,
+      credentials: new EnvCredentialsProvider({
+        instanceId: env.zapster.instanceId,
+        token: env.zapster.token,
+      }),
+      demo: null,
+      replyOnly: false,
+      resolveWebhookSession: async (key) =>
+        webhookKeysMatch(key, webhookKey) ? SELF_HOSTED_SESSION_ID : null,
+      sendReply: (input) =>
+        sendReply({ contacts, gateway, messages, now, replyOnly: false }, input),
+    }
+  }
+
+  const sessions = new DrizzleSessionRepository(db)
+  const instances = new ZapsterInstanceGateway(request)
+  const sessionStore = new SessionStore({
+    secret: resolveSessionSecret(env),
+    secure: env.isProduction || env.appUrl.startsWith('https://'),
+  })
 
   return {
-    credentials: new EnvCredentialsProvider({
-      instanceId: env.zapster.instanceId,
-      token: env.zapster.token,
-    }),
-    getContact: (sessionId, contactId) => contacts.findById(sessionId, contactId),
-    listContacts: (sessionId) => contacts.listBySession(sessionId),
-    listMessages: (sessionId, contactId) => messages.listByContact(sessionId, contactId),
-    mode: env.mode,
-    moveContact: (input) => moveContact({ contacts }, input),
-    replyOnly: false,
+    ...shared,
+    credentials: new SessionCredentialsProvider(sessionStore),
+    demo: {
+      appUrlIsLocal: isLocalUrl(env.appUrl),
+      cleanupExpiredSessions: () => cleanupExpiredSessions({ now, sessions }),
+      endSession: (input) => endDemoSession({ gateway: instances, sessions }, input),
+      listInstances: (token, page) => instances.listInstances(token, page),
+      sessionStore,
+      startSession: (input) =>
+        startDemoSession(
+          {
+            appUrl: env.appUrl,
+            events: HANDLED_EVENT_TYPES,
+            gateway: instances,
+            hashWebhookKey,
+            newId: randomUUID,
+            newWebhookKey: () => randomBytes(32).toString('hex'),
+            now,
+            sessions,
+          },
+          input,
+        ),
+    },
+    // The public demo never starts a conversation.
+    replyOnly: true,
     resolveWebhookSession: async (key) =>
-      webhookKeysMatch(key, webhookKey) ? SELF_HOSTED_SESSION_ID : null,
-    sendReply: (input) =>
-      sendReply(
-        { contacts, gateway, messages, now: () => new Date(), replyOnly: false },
-        input,
-      ),
-    webhooks: createWebhookProcessor({ contacts, messages }),
+      (await sessions.findActiveByWebhookKeyHash(hashWebhookKey(key), now()))?.id ?? null,
+    sendReply: (input) => sendReply({ contacts, gateway, messages, now, replyOnly: true }, input),
   }
 }
 
