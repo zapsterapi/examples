@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./.github/assets/banner.png" alt="Zapster API examples: ready-to-run projects that connect WhatsApp to your own systems" width="100%">
+</p>
+
 # Zapster API examples
 
 Ready-to-run examples for integrating WhatsApp with the [Zapster API](https://zapsterapi.com), a REST API that connects WhatsApp to your own systems. Each example is a small, complete project that you can copy, configure with your API key and run. Use them as a starting point for your own integration or as a reference next to the [documentation](https://developer.zapsterapi.com).
