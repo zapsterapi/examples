@@ -1,0 +1,20 @@
+{
+  "name": "zapster-examples",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ready-to-run examples for integrating WhatsApp with the Zapster API",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14"
+  }
+}
