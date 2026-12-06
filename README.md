@@ -112,12 +112,7 @@ These examples are meant for conversations that people expect and want, such as 
 
 ## Contributing
 
-Issues and pull requests are welcome. Before you open a pull request:
-
-- read [`AGENTS.md`](./AGENTS.md), which also works as the contribution guide for people
-- keep every example standalone: it must install and run after being copied on its own
-- never commit real API keys, tokens, phone numbers or customer data
-- write code, comments and documentation in English
+Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the workflow and the checklist, and [`AGENTS.md`](./AGENTS.md) for the rules every example follows.
 
 ## License
 
