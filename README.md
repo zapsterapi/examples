@@ -1,6 +1,6 @@
 # Zapster API examples
 
-Ready-to-run examples for integrating WhatsApp with the [Zapster API](https://zapsterapi.com), a REST API that connects WhatsApp to your own systems. Each example is a small, complete project that you can copy, configure with your API key and run. Use them as a starting point for your own integration or as a reference next to the [documentation](https://docs.zapsterapi.com).
+Ready-to-run examples for integrating WhatsApp with the [Zapster API](https://zapsterapi.com), a REST API that connects WhatsApp to your own systems. Each example is a small, complete project that you can copy, configure with your API key and run. Use them as a starting point for your own integration or as a reference next to the [documentation](https://developer.zapsterapi.com).
 
 ## Examples
 
@@ -14,7 +14,7 @@ Every example runs on its own. It has its own `package.json`, `.env.example` and
 
 Requirements: Node.js 22 or newer.
 
-1. Create an account at [zapsterapi.com](https://zapsterapi.com) and get an API key. The [documentation](https://docs.zapsterapi.com) explains how to create the key and connect a WhatsApp number.
+1. Create an account at [zapsterapi.com](https://zapsterapi.com) and get an API key. The [documentation](https://developer.zapsterapi.com) explains how to create the key and connect a WhatsApp number.
 
 2. Copy the example you want. You do not need to clone the whole repository:
 
@@ -45,7 +45,7 @@ This repository is prepared for AI coding agents such as Claude Code, Cursor and
 - [`AGENTS.md`](./AGENTS.md) describes the conventions of this repository, where the API documentation lives and the rules an agent must follow when it changes or creates an example.
 - [`skills/`](./skills) holds reusable agent skills for common Zapster API tasks. It is empty for now and will be filled as examples are added.
 
-If you copied a single example, point your agent to the example README and to [docs.zapsterapi.com](https://docs.zapsterapi.com). Ask it to read the documentation before it writes API calls, so it does not guess endpoints or payload fields.
+If you copied a single example, point your agent to the example README and to [developer.zapsterapi.com](https://developer.zapsterapi.com). Ask it to read the documentation before it writes API calls, so it does not guess endpoints or payload fields.
 
 ## Telemetry
 
@@ -108,7 +108,7 @@ These examples are meant for conversations that people expect and want, such as 
 - Do not use them to send unsolicited messages or bulk messaging. This repository does not accept examples built for that purpose.
 - Follow the WhatsApp terms and policies that apply to your use, and the laws that apply to you, including privacy and consent rules.
 - Zapster is an independent product. It is not affiliated with, endorsed by or sponsored by WhatsApp or Meta.
-- A number connected through the unofficial connection can be restricted or banned by WhatsApp at any time. Nobody can guarantee that it will not happen, and neither these examples nor the Zapster API remove that risk. Read the [documentation](https://docs.zapsterapi.com) to understand the available connection types before you go to production.
+- A number connected through the unofficial connection can be restricted or banned by WhatsApp at any time. Nobody can guarantee that it will not happen, and neither these examples nor the Zapster API remove that risk. Read the [documentation](https://developer.zapsterapi.com) to understand the available connection types before you go to production.
 
 ## Contributing
 

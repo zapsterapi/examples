@@ -7,11 +7,11 @@ Instructions for AI coding agents working in this repository or in an example co
 Zapster API is a SaaS product that connects WhatsApp to a developer's own systems through a REST API. A customer creates an account, connects a WhatsApp number as an instance, and then sends messages over HTTP and receives events through webhooks. Zapster is an independent product: it is not affiliated with, endorsed by or sponsored by WhatsApp or Meta. Never write text or code comments that suggest otherwise.
 
 - Site: https://zapsterapi.com
-- Documentation: https://docs.zapsterapi.com
+- Documentation: https://developer.zapsterapi.com
 
 ## The documentation is the source of truth
 
-- Read https://docs.zapsterapi.com before you write or change any API call. Do not rely on memory or on patterns from other WhatsApp APIs.
+- Read https://developer.zapsterapi.com before you write or change any API call. Do not rely on memory or on patterns from other WhatsApp APIs.
 - Never guess endpoints, HTTP methods, header names, payload fields, webhook event names or response shapes. Never invent a field. If the documentation does not describe something, say so and ask, or leave a clearly marked `TODO` that links to the relevant documentation page.
 - Authentication: see the authentication page in the documentation for the exact header and token format. Do not assume them. The API key always comes from an environment variable and is only used on the server side.
 - Do not state prices, plan limits, rate limits or product features in code comments or READMEs unless the documentation states them. When unsure, link the documentation instead of describing it.
