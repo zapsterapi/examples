@@ -57,7 +57,7 @@ and get a working app with no other folder from this repository present.
 
 - Everything is written in en_US: code, comments, commit messages, READMEs and UI text, unless an example exists specifically to show localization.
 - Folder and file names use kebab-case. Example folder names are short and describe the use case, for example `crm-whatsapp`.
-- Write plain, direct prose. No emojis and no em dashes in documentation.
+- Write plain, direct prose. No emojis and no em dashes in documentation. The one exception is the status markers (✅ 🧪 🔜 🗓️) in the status column of a ROADMAP table.
 
 ### Secrets and data
 
