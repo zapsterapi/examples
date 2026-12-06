@@ -43,6 +43,14 @@ describe('parseEnv', () => {
     expect(parseEnv({}).telemetry.disabled).toBe(false)
   })
 
+  it('passes a telemetry endpoint override through and treats a blank one as unset', () => {
+    const override = 'https://collector.example.com/v1/events/examples'
+
+    expect(parseEnv({ ZAPSTER_TELEMETRY_URL: override }).telemetry.url).toBe(override)
+    expect(parseEnv({ ZAPSTER_TELEMETRY_URL: '  ' }).telemetry.url).toBeUndefined()
+    expect(parseEnv({}).telemetry.url).toBeUndefined()
+  })
+
   it('removes trailing slashes from URLs', () => {
     const env = parseEnv({ APP_URL: 'https://crm.example.com/' })
 

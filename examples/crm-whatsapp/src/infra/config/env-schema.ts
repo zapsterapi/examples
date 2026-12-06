@@ -195,12 +195,14 @@ export const envSchema = z
     DO_NOT_TRACK: flag,
 
     /**
-     * Endpoint of the optional "example started" event.
+     * Endpoint of the anonymous "example started" event.
      *
-     * When empty, the event is never sent, even with telemetry enabled.
+     * Overrides the default collector, to test the event or to send it to a
+     * collector you run yourself. An empty value counts as unset and keeps the
+     * default. To send nothing, use `ZAPSTER_TELEMETRY_DISABLED` instead.
      *
      * - Type: URL
-     * - Default: none (no event)
+     * - Default: `https://telemetry.zapsterapi.com/v1/events/examples`
      * - Required: no
      */
     ZAPSTER_TELEMETRY_URL: optionalString,

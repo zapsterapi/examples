@@ -66,7 +66,7 @@ X-Zapster-Client: examples/<example-name>
 
 This makes no extra network call and sends nothing to any other party. The Zapster API only sees which example made a request that was already going to happen.
 
-**2. One optional "example started" event per process start.** The event is sent in the background with a timeout of at most 2 seconds. It never blocks startup, and a failure to send it is ignored, so it cannot crash the app. The payload contains only:
+**2. One "example started" event per process start.** The event is sent as JSON to `POST https://telemetry.zapsterapi.com/v1/events/examples`, in the background with a timeout of at most 2 seconds. It never blocks startup, and a failure to send it is ignored, so it cannot crash the app. The payload contains only:
 
 - the example name
 - the example version
@@ -76,7 +76,7 @@ This makes no extra network call and sends nothing to any other party. The Zapst
 
 ### What is never sent
 
-Telemetry never includes API keys or tokens, phone numbers, message content, contact names, hostnames, file paths or environment variables. We do not store the IP address of the request that delivers the event.
+Telemetry never includes API keys or tokens, phone numbers, message content, contact names, hostnames, file paths or environment variables. The collector uses the IP address of the request that delivers the event only for rate limiting. It does not store it and does not pass it on.
 
 ### First run notice
 

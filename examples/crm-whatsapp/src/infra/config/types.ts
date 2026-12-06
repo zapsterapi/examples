@@ -24,8 +24,8 @@ export interface TelemetryConfig {
    */
   disabled: boolean
   /**
-   * Endpoint of the optional "example started" event. Undefined means the
-   * event is never sent.
+   * Override of the "example started" endpoint. Undefined means the default
+   * collector defined in the telemetry module.
    */
   url: string | undefined
 }

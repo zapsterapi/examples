@@ -148,7 +148,7 @@ The script posts fake webhook events to your local app. It does not call the Zap
 | `PGLITE_DATA_DIR` | no | Folder of the PGlite database. Default: `.zapster/pglite`. |
 | `ZAPSTER_API_URL` | no | Base URL of the API. Default: `https://api.zapsterapi.com/v1`. |
 | `ZAPSTER_TELEMETRY_DISABLED` | no | Set to `1` to turn telemetry off. `DO_NOT_TRACK=1` does the same. |
-| `ZAPSTER_TELEMETRY_URL` | no | Endpoint of the optional "example started" event. When unset, no event is sent. |
+| `ZAPSTER_TELEMETRY_URL` | no | Override of the "example started" endpoint, for testing or your own collector. Empty or unset uses `https://telemetry.zapsterapi.com/v1/events/examples`. |
 
 ## Commands
 
@@ -218,7 +218,7 @@ Use cases are tested with in-memory repositories. The Drizzle repositories are t
 
 ## Telemetry
 
-This example has anonymous usage telemetry, as described in the [Telemetry section of the repository README](https://github.com/zapsterapi/examples#telemetry). It adds a `User-Agent` and an `X-Zapster-Client` header to the API requests the app already makes. The optional "example started" event has no endpoint yet, so nothing is sent unless you set `ZAPSTER_TELEMETRY_URL`. All of the code is in [`src/infra/telemetry/telemetry.ts`](./src/infra/telemetry/telemetry.ts). Turn it off with `ZAPSTER_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1`.
+This example has anonymous usage telemetry, as described in the [Telemetry section of the repository README](https://github.com/zapsterapi/examples#telemetry). It adds a `User-Agent` and an `X-Zapster-Client` header to the API requests the app already makes. On each start it also sends one anonymous "example started" event to `https://telemetry.zapsterapi.com/v1/events/examples` (override it with `ZAPSTER_TELEMETRY_URL`). All of the code is in [`src/infra/telemetry/telemetry.ts`](./src/infra/telemetry/telemetry.ts). Turn it off with `ZAPSTER_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1`.
 
 ## Responsible use
 
