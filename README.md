@@ -6,7 +6,7 @@ Ready-to-run examples for integrating WhatsApp with the [Zapster API](https://za
 
 | Example | Description | Stack | Status |
 | --- | --- | --- | --- |
-| `crm-whatsapp` | A minimal WhatsApp CRM | Next.js + SQLite | Coming soon |
+| [`crm-whatsapp`](./examples/crm-whatsapp) | A minimal CRM for WhatsApp: a board of contacts with stages, conversations and replies | Next.js, Drizzle, Postgres (PGlite locally) | Available |
 
 Every example runs on its own. It has its own `package.json`, `.env.example` and `README.md`, and it does not depend on any other folder in this repository.
 

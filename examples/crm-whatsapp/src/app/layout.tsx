@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { DM_Sans, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import type { ReactNode } from 'react'
 
+import { getEnv } from '@/infra/config/env'
 import { PoweredBy } from '@/ui/brand/powered-by'
 import { SessionMenu } from '@/ui/layout/session-menu'
 import { SiteHeader } from '@/ui/layout/site-header'
@@ -26,9 +27,19 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500'],
 })
 
-export const metadata: Metadata = {
-  description: 'A minimal WhatsApp CRM example built on the Zapster API.',
-  title: { default: 'CRM for WhatsApp', template: '%s | CRM for WhatsApp' },
+const DESCRIPTION = 'A minimal CRM for WhatsApp, built as an example on the Zapster API.'
+
+export function generateMetadata(): Metadata {
+  return {
+    description: DESCRIPTION,
+    metadataBase: new URL(getEnv().appUrl),
+    openGraph: {
+      description: DESCRIPTION,
+      images: [{ height: 630, url: '/og-image.png', width: 1200 }],
+      title: 'CRM for WhatsApp',
+    },
+    title: { default: 'CRM for WhatsApp', template: '%s | CRM for WhatsApp' },
+  }
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
