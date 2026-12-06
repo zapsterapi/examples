@@ -48,4 +48,22 @@ describe('parseEnv', () => {
 
     expect(env.appUrl).toBe('https://crm.example.com')
   })
+
+  it('keeps telemetry on when a flag is set to "false" or "0"', () => {
+    expect(parseEnv({ ZAPSTER_TELEMETRY_DISABLED: 'false' }).telemetry.disabled).toBe(false)
+    expect(parseEnv({ DO_NOT_TRACK: '0' }).telemetry.disabled).toBe(false)
+  })
+
+  it('treats an empty variable as not set', () => {
+    const env = parseEnv({ DATABASE_URL: '', ZAPSTER_API_TOKEN: '  ', ZAPSTER_INSTANCE_ID: '' })
+
+    expect(env.databaseUrl).toBeUndefined()
+    expect(env.mode).toBe('demo')
+  })
+
+  it('lists every invalid variable and points to .env.example', () => {
+    expect(() => parseEnv({ APP_URL: 'not-a-url', SESSION_SECRET: 'short' })).toThrow(
+      /APP_URL[\s\S]*SESSION_SECRET[\s\S]*\.env\.example/,
+    )
+  })
 })

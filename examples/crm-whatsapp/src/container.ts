@@ -24,7 +24,8 @@ import {
   createWebhookProcessor,
   HANDLED_EVENT_TYPES,
 } from '@/core/webhook/create-webhook-processor'
-import { type AppMode, type Env, getEnv } from '@/infra/config/env'
+import { getEnv } from '@/infra/config/env'
+import type { AppMode, Env } from '@/infra/config/types'
 import {
   EnvCredentialsProvider,
   SELF_HOSTED_SESSION_ID,
