@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { and, eq, gt, inArray, lte } from 'drizzle-orm'
 
 import type { DemoSession } from '@/core/entities/demo-session'

@@ -1,3 +1,5 @@
+import 'server-only'
+
 import type { Credentials } from '@/core/entities/credentials'
 import type { CredentialsProvider } from '@/core/ports/credentials-provider'
 

@@ -1,3 +1,5 @@
+import 'server-only'
+
 /**
  * Anonymous usage telemetry. This is the only telemetry code in the example.
  * The rules it follows are in the "Telemetry" section of the repository README:

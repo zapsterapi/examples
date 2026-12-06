@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { and, desc, eq } from 'drizzle-orm'
 
 import type { Contact, Stage } from '@/core/entities/contact'

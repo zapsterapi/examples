@@ -1,3 +1,5 @@
+import 'server-only'
+
 /**
  * The only place that performs HTTP calls to the Zapster API.
  * Reference: https://developer.zapsterapi.com
