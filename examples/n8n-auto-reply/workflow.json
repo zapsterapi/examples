@@ -1,0 +1,165 @@
+{
+  "name": "Zapster: auto-reply to a keyword",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Auto-reply with Zapster\n\n1. In 'Send reply', create a Header Auth credential: Name = Authorization, Value = Bearer YOUR_API_TOKEN.\n2. Activate the workflow and copy the Production URL of 'Zapster webhook'.\n3. Register that URL as a webhook on your Zapster instance with the event message.received.\n4. Change the keyword in 'Asks about hours?' and the reply text in 'Send reply' if you want.\n\nFull guide: https://github.com/zapsterapi/examples/tree/main/examples/n8n-auto-reply",
+        "height": 300,
+        "width": 440
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        -340
+      ],
+      "id": "7f2f1d1c-6a0a-4b8e-9d51-0a1c2b3d4e01",
+      "name": "Instructions"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zapster-message-received",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7f2f1d1c-6a0a-4b8e-9d51-0a1c2b3d4e02",
+      "name": "Zapster webhook",
+      "webhookId": "7f2f1d1c-6a0a-4b8e-9d51-0a1c2b3d4e12"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1a1e2d3-0001-4a00-8000-000000000001",
+              "leftValue": "={{ $json.body.type }}",
+              "rightValue": "message.received",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c1a1e2d3-0002-4a00-8000-000000000002",
+              "leftValue": "={{ $json.body.data.recipient.type }}",
+              "rightValue": "chat",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c1a1e2d3-0003-4a00-8000-000000000003",
+              "leftValue": "={{ $json.body.data.content.text ?? '' }}",
+              "rightValue": "/hor[aá]rio|hours/i",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "7f2f1d1c-6a0a-4b8e-9d51-0a1c2b3d4e03",
+      "name": "Asks about hours?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.zapsterapi.com/v1/wa/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Instance-ID",
+              "value": "={{ $('Zapster webhook').item.json.headers['x-instance-id'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  recipient: $('Zapster webhook').item.json.body.data.recipient.id,\n  text: 'Olá! Atendemos de segunda a sexta, das 9h às 18h.'\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        -80
+      ],
+      "id": "7f2f1d1c-6a0a-4b8e-9d51-0a1c2b3d4e04",
+      "name": "Send reply"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        480,
+        100
+      ],
+      "id": "7f2f1d1c-6a0a-4b8e-9d51-0a1c2b3d4e05",
+      "name": "Ignore"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Zapster webhook": {
+      "main": [
+        [
+          {
+            "node": "Asks about hours?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asks about hours?": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

@@ -11,8 +11,9 @@ Ready-to-run examples for integrating WhatsApp with the [Zapster API](https://za
 | Example | Description | Stack | Status |
 | --- | --- | --- | --- |
 | [`crm-whatsapp`](./examples/crm-whatsapp) | A minimal CRM for WhatsApp: a board of contacts with stages, conversations and replies | Next.js, Drizzle, Postgres (PGlite locally) | Available |
+| [`n8n-auto-reply`](./examples/n8n-auto-reply) | An n8n workflow that replies automatically when a message contains a keyword | n8n (no code) | Available |
 
-Every example runs on its own. It has its own `package.json`, `.env.example` and `README.md`, and it does not depend on any other folder in this repository.
+Every example runs on its own. A code example has its own `package.json`, `.env.example` and `README.md`, and it does not depend on any other folder in this repository. A no-code example, such as an n8n workflow, is a file you import into the tool, and its README explains how.
 
 ## Quick start
 
